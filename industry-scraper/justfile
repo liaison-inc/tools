@@ -1,0 +1,20 @@
+set dotenv-load := false
+
+_default:
+  #! /usr/bin/env bash
+  cat <<\EOF
+     ___  ___ _ __ __ _ _ __   ___ _ __
+    / __|/ __| '__/ _` | '_ \ / _ \ '__|
+    \__ \ (__| | | (_| | |_) |  __/ |
+    |___/\___|_|  \__,_| .__/ \___|_|
+                       |_|
+    ------------------------------------------------
+    Scarpes category listing from designated website
+    ------------------------------------------------
+  EOF
+
+  just --list --unsorted
+
+# Run the scrapper
+run *target:
+  node index.mjs {{target}}
