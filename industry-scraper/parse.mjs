@@ -1,39 +1,30 @@
-let count = 0;
-function prune(tree, output = {}) {
-  if (tree.name && !tree.children) {
-    output['name'] = tree.name;
-    return output;
-  }
-
-  return tree.reduce((acc, subtree) => {
-    return acc.push(prune(subtree, output));
-  }, []);
-}
-
 function parse(searchResults) {
-  const trees = pluckTrees(searchResults);
-  pruneTrees(trees);
-  return trees;
+  const results = _getSearchWithTrees(searchResults);
+  const pruneResult = results.map((result) => {
+    return {
+      ...result,
+      trees: _pruneTrees(result.trees),
+    };
+  });
+  return pruneResult;
 }
 
-function pruneTrees(trees) {
+function _pruneTrees(trees) {
   if (!Array.isArray(trees) && !trees.children) {
     return;
   }
 
-  return trees.forEach((t) => {
-    count++;
+  return trees.map((t) => {
     delete t['id'];
     if (t.children) {
-      pruneTrees(t.children);
+      _pruneTrees(t.children);
     }
+    return t;
   });
 }
 
-function pluckTrees(data) {
-  return data.search_results
-    .filter((result) => result.trees?.length > 0)
-    .flatMap((x) => x.trees);
+function _getSearchWithTrees(data) {
+  return data.search_results.filter((result) => result.trees?.length > 0);
 }
 
-export { pluckTrees, parse };
+export default parse;
